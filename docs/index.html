@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beam Width Sweep for a Toy Bitshift Trellis Quantizer</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Beam Width Sweep for a Toy Bitshift Trellis Quantizer</h1>
+<p>On synthetic Gaussian data at 1 bit per element, the demo measures how the distortion of a toy bitshift trellis quantizer changes as the beam width grows toward exhaustive Viterbi search, for 64, 256 and 1024 trellis states.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Gordon et al., MiSTiQ: MicroScaling Trellis Quantization for Extreme KV Cache Compression (arXiv:2611.21216).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A toy illustration on synthetic data. The script generates 16 fixed-seed sequences of 128 standard Gaussian values. It encodes each one at exactly 1 bit per element with a toy bitshift trellis. The state is the last L bits written. A fixed bijective integer hash maps each state to one of the 2^L Gaussian quantiles. For L = 6, 8 and 10 it sweeps the beam width from 1 (greedy) up to every state (exhaustive Viterbi). It reports MSE per element next to two standard references: the scalar 1-bit Lloyd-Max quantizer and the Gaussian rate-distortion bound at 1 bit. It also finds the smallest beam within 1 percent of Viterbi for each state size. Self checks confirm two things: a beam that keeps every state matches Viterbi exactly, and the Viterbi path decoded from its bits alone gives the same distortion. Computation uses only the Python standard library. matplotlib draws the figure if it is installed, and otherwise a built-in PNG writer draws the same figure. So the demo runs with no installs.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Coding rate (bits per element)</td><td>1.0</td></tr><tr><td>Length of each sequence (elements)</td><td>128</td></tr><tr><td>Number of synthetic sequences</td><td>16</td></tr><tr><td>Scalar 1-bit Lloyd-Max MSE (per element)</td><td>0.34967</td></tr><tr><td>Gaussian rate-distortion bound at 1 bit (MSE)</td><td>0.25</td></tr><tr><td>Viterbi MSE, 64 states (per element)</td><td>0.34682</td></tr><tr><td>Viterbi MSE, 256 states (per element)</td><td>0.33165</td></tr><tr><td>Viterbi MSE, 1024 states (per element)</td><td>0.34313</td></tr><tr><td>Greedy (beam 1) MSE, 256 states (per element)</td><td>0.9278</td></tr><tr><td>Smallest beam within 1% of Viterbi, 64 states</td><td>32</td></tr><tr><td>Smallest beam within 1% of Viterbi, 256 states</td><td>64</td></tr><tr><td>Smallest beam within 1% of Viterbi, 1024 states</td><td>128</td></tr></table>
+<ul><li>On 16 synthetic Gaussian sequences coded at 1 bit per element, exhaustive Viterbi search gave MSE of 0.3468, 0.3316 and 0.3431 for 64, 256 and 1024 trellis states.</li><li>Each of these is a little below the scalar 1-bit Lloyd-Max MSE of 0.3497 and still well above the Gaussian rate-distortion bound of 0.2500.</li><li>Greedy search (beam width 1) did far worse, with MSE between 0.8909 and 0.9281 across the three state sizes.</li><li>The smallest beam within 1 percent of Viterbi grew from 32 to 64 to 128 as the trellis grew from 64 to 256 to 1024 states.</li><li>As a share of all states, that beam fell from 0.500 to 0.250 to 0.125, so in this toy the needed beam grew more slowly than the number of states.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic Gaussian data that the code generates, with one fixed seed and only 16 short sequences. Small differences, such as Viterbi at 1024 states doing worse than at 256 states, may not hold for other seeds.</li><li>The trellis, the hash that picks reconstruction values and the search are simplified stand-ins. They are not the paper&#x27;s quantizer, its data or its settings.</li><li>It is not a test of the paper&#x27;s method and says nothing about how that method performs in practice.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How wide must a trellis beam be for online KV cache encoding</strong>. For a bitshift trellis quantizer at about 1 bit per element, how does the beam width needed to come close to exhaustive search scale with trellis state size and input distribution? And does that change when reconstruction values are restricted to an MX element grid?</p>
+<ol><li>Week 1: extend the toy sweep to larger state sizes and to heavy tailed and block normalized synthetic inputs.</li><li>Week 2: snap hash outputs to an FP4 (E2M1) grid with shared power-of-two block scales and repeat the beam sweep.</li><li>Week 3: repeat the sweep on key and value activations dumped from a small open model, and time encoding per token on CPU.</li><li>Week 4: write a short note with the curves and a simple rule for choosing beam width, and share it for your read.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/trellis-beam-width-sweep-1216">https://github.com/aarushkandukoori/trellis-beam-width-sweep-1216</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

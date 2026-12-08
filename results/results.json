@@ -1,0 +1,14 @@
+{
+  "bits_per_element": 1.0,
+  "seq_len": 128,
+  "n_sequences": 16,
+  "scalar_1bit_mse": 0.34967,
+  "rd_bound_1bit": 0.25,
+  "viterbi_mse_L6": 0.34682,
+  "viterbi_mse_L8": 0.33165,
+  "viterbi_mse_L10": 0.34313,
+  "greedy_mse_L8": 0.9278,
+  "beam_within_1pct_L6": 32,
+  "beam_within_1pct_L8": 64,
+  "beam_within_1pct_L10": 128
+}
